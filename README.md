@@ -6,7 +6,7 @@
 
 ![BeachRooms campus map showing classroom availability by building](docs/screenshot.png)
 
-## Purpose
+## Purpose 
 
 Finding somewhere to study at CSULB between classes is harder than it should be. The library fills up, while dozens of classrooms across campus sit empty for hours. But there's no way to know which ones are free without walking from building to building and checking doors.
 
