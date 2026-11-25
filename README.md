@@ -18,7 +18,7 @@ CSULB publishes the room and time of every class it offers. BeachRooms loads tha
 
 The schedule can't know everything, so students who sign in can report whether a room was actually free at a given time. Each report is tied to a specific weekday and time slot, so other students can see whether a room is really usable when they want it.
 
-## Features
+## Features 
 
 - **See what's open now.** Each building on the map is colored by how many of its rooms are free. Tap a room to see "Free until 2:30 PM" or "In use until 11:50 AM," along with the day's full class timeline.
 - **Plan ahead.** Pick any date and time to see what will be free then.
