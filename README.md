@@ -28,7 +28,7 @@ The schedule can't know everything, so students who sign in can report whether a
 
 It works on phones and desktops, with search across every building and room.
 
-## Limitations
+## Limitations 
 
 BeachRooms only knows what's on the published class schedule. It doesn't account for finals schedules, holidays, cancelled classes, or events, and an empty room might still be locked. Treat it as a good guess, not a guarantee.
 
