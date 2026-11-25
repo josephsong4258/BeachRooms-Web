@@ -1,67 +1,41 @@
 # BeachRooms
 
-**Find an empty classroom to study in at Cal State Long Beach at any time this semester.**
+**Find an empty classroom to study in at Cal State Long Beach.**
 
-BeachRooms is an interactive campus map showing which CSULB classrooms are free, how long they'll stay free, and when the next class starts. It works from the university's published class schedules, so students don't have to wander from building to building checking doors.
-
-<!-- TODO: add live link -->
+**[beachrooms.io](https://beachrooms.io)**
 
 ![BeachRooms campus map showing classroom availability by building](docs/screenshot.png)
 
+## Purpose
+
+Finding somewhere to study at CSULB between classes is harder than it should be. The library fills up, while dozens of classrooms across campus sit empty for hours. But there's no way to know which ones are free without walking from building to building and checking doors.
+
+BeachRooms answers one question: which classrooms are free right now, and for how long?
+
+## How to use
+
+CSULB publishes the room and time of every class it offers. BeachRooms loads that schedule each semester and works backward from it: if a building is open and no class is scheduled in a room, that room is probably free.
+
+The schedule can't know everything, so students who sign in can report whether a room was actually free at a given time. Each report is tied to a specific weekday and time slot, so other students can see whether a room is really usable when they want it.
+
 ## Features
 
-- **Live availability map**: every building is a Mapbox pin colored by how many rooms are open. Each room shows its status ("Free until 2:30 PM · 1h 15m", "In use until 11:50 AM") and the day's full class timeline.
-- **Time travel**: pick any date and time to see what will be free then, for planning around your schedule.
-- **Building hours**: availability accounts for when buildings are actually open, including special hours for the University Library and Horn Center.
-- **Study spots beyond classrooms**: library floors and Horn Center study areas, with quiet and collaborative noise labels and photos.
-- **Crowdsourced signals**: signed-in users can rate whether a room was actually free during a specific time block, comment and upvote tips, and favorite rooms.
-- **Parking overlay**: student and employee lots on the same map.
-- **Mobile-first UI**: a bottom-sheet layout on phones and a sidebar on desktop, with fuzzy search across buildings and rooms.
-- **Accounts**: Google sign-in, editable handles, and self-serve account deletion.
+- **See what's open now.** Each building on the map is colored by how many of its rooms are free. Tap a room to see "Free until 2:30 PM" or "In use until 11:50 AM," along with the day's full class timeline.
+- **Plan ahead.** Pick any date and time to see what will be free then.
+- **Find other study spots.** Library floors and Horn Center study areas are included, labeled quiet or collaborative.
+- **Share what you know.** Rate whether a room was really free, leave tips, and save your favorite rooms.
+- **Check parking.** Student and employee lots are on the same map.
 
-## Tech Stack
+It works on phones and desktops, with search across every building and room.
 
-| Layer | Tools |
-| --- | --- |
-| Frontend | Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Radix UI, Vaul |
-| Map | Mapbox GL JS |
-| Data fetching | TanStack Query, Fuse.js (search) |
-| Backend | Next.js Route Handlers, Supabase (Postgres, Auth, Row Level Security) |
-| Data pipeline | Python, Requests, BeautifulSoup |
-| Hosting | Vercel (+ Vercel Analytics) |
+## Limitations
 
-## How It Works
+BeachRooms only knows what's on the published class schedule. It doesn't account for finals schedules, holidays, cancelled classes, or events, and an empty room might still be locked. Treat it as a good guess, not a guarantee.
 
-```
-CSULB class schedule pages
-        │  scrape_schedules.py (Python, BeautifulSoup)
-        ▼
-Supabase Postgres ── buildings, classrooms, class_schedules
-        │  /api/rooms (cached with Next.js unstable_cache)
-        ▼
-Availability computed per request ──► React + Mapbox client
-```
+## Built with
 
-1. **Scrape.** `data-pipeline/scrape_schedules.py` crawls the public CSULB schedule-by-subject pages for the current term and parses every section's room, days, and times. It skips online, off-campus, and athletic locations. It then reloads the `class_schedules` table, refusing to wipe the table if a crawl comes back empty.
-2. **Cache.** The `/api/rooms` route reads classrooms and the day's schedules from Supabase through `unstable_cache`. When the scraper finishes, it calls an authenticated `/api/revalidate` endpoint, so new data goes live immediately with no redeploy.
-3. **Compute.** Availability is calculated per request in `src/lib/availability.ts` against each building's effective hours. Duplicate cross-listed sections are collapsed into one occupancy. Responses sit on the CDN for about a minute, so many users share one computation.
-4. **Community data.** Ratings, comments, votes, and favorites live in Supabase tables protected by Row Level Security: anyone can read them, but users can only write their own rows.
+Next.js, TypeScript, Supabase (PostgreSQL), and Mapbox GL JS, with a Python scraper for the class schedule. Hosted on Vercel.
 
-### Engineering notes
+---
 
-- **Timezones.** Vercel servers run in UTC, which would make every Pacific evening read as the next day. All availability math runs on campus wall-clock time (`src/lib/campus-time.ts`), and times are sent to clients as naive local strings so they display correctly in any browser.
-- **Pagination.** Supabase caps queries at 1,000 rows, so schedule fetches paginate with a stable sort order to avoid duplicated or skipped rows.
-- **Scoped ratings.** "Was this room free?" votes belong to a specific recurring weekday time block, so feedback about a 1–2:30 PM gap never counts toward a different slot.
-- **Lean payloads.** The API sends only the fields the UI renders, which keeps the response small even with thousands of class sections.
-
-## Project Structure
-
-```
-src/
-  app/            Next.js pages and API routes (rooms, revalidate, delete-account)
-  components/     Map, sidebar, mobile sheet, room/building/study-spot detail views
-  lib/            Availability engine, building hours, campus time, Supabase hooks
-  data/           Static data: library floors, study spots, parking lots
-data-pipeline/    Python scraper + Supabase SQL schema and RLS policies
-public/assets/    Building, library, and parking photos; map pins
-```
+BeachRooms is a student project and isn't affiliated with or endorsed by California State University, Long Beach.
