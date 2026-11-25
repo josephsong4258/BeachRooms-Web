@@ -32,7 +32,7 @@ It works on phones and desktops, with search across every building and room.
 
 BeachRooms only knows what's on the published class schedule. It doesn't account for finals schedules, holidays, cancelled classes, or events, and an empty room might still be locked. Treat it as a good guess, not a guarantee.
 
-## Built with
+## Built with 
 
 Next.js, TypeScript, Supabase (PostgreSQL), and Mapbox GL JS, with a Python scraper for the class schedule. Hosted on Vercel.
 
