@@ -29,7 +29,7 @@ async function fetchRooms(selectedDateTime: Date | null): Promise<APIResponse> {
   return res.json();
 }
 
-export default function Home() {
+export default function RoomsApp() {
   const [selectedDateTime, setSelectedDateTime] = useState<Date | null>(null);
   // Which building page is open (null = list). Lifted here so map-marker taps
   // can open it the same way list rows do.

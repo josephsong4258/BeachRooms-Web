@@ -25,13 +25,13 @@ interface RoomDetailProps {
   isMobile?: boolean;
 }
 
-// Status pin, label, and left-rule color per availability state. The label is
-// rendered uppercase; the fg drives both the label text and the 2px rule.
-const STATUS_PANEL: Record<AvailabilityStatus, { pin: string; fg: string; label: string }> = {
-  open: { pin: '/assets/pins/pin-green.png', fg: '#1a9e3f', label: 'Open now' },
-  limited: { pin: '/assets/pins/pin-amber.png', fg: '#b5850b', label: 'Limited' },
-  in_use: { pin: '/assets/pins/pin-red.png', fg: '#c9303a', label: 'In use' },
-  closed: { pin: '/assets/pins/pin-gray.png', fg: '#6b7280', label: 'Closed' },
+// Status pin per availability state. The status name itself is already in the
+// header badge, so the panel doesn't repeat it.
+const STATUS_PIN: Record<AvailabilityStatus, string> = {
+  open: '/assets/pins/pin-green.png',
+  limited: '/assets/pins/pin-amber.png',
+  in_use: '/assets/pins/pin-red.png',
+  closed: '/assets/pins/pin-gray.png',
 };
 
 // One block per hour, 8 AM through 9 PM
@@ -116,7 +116,7 @@ export default function RoomDetail({ room, building, semester, onBack, isMobile 
   const now = useReferenceNow();
   const currentHour = now.getHours();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  const statusPanel = STATUS_PANEL[room.status];
+  const statusPin = STATUS_PIN[room.status];
   // Time left is only meaningful while the room is open; occupied/closed rooms
   // show no right-side duration.
   const minutesLeft = room.isAvailable
@@ -225,25 +225,13 @@ export default function RoomDetail({ room, building, semester, onBack, isMobile 
 
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-5">
-          {/* Status panel — pin, status label, and a straight status-colored
-              left rule over a light gray tint, with the duration on the right.
-              Square edges, not a rounded card. */}
-          <div
-            className="flex items-center gap-3 border-l-2 bg-muted/50 py-2 pl-4 pr-3"
-            style={{ borderColor: statusPanel.fg }}
-          >
-            <Image src={statusPanel.pin} alt="" width={22} height={22} className="shrink-0" />
-            <div className="min-w-0 flex-1">
-              <div
-                className="text-xs font-bold uppercase tracking-wide"
-                style={{ color: statusPanel.fg }}
-              >
-                {statusPanel.label}
-              </div>
-              <p className="mt-0.5 text-sm font-medium text-foreground">
-                <StatusLine room={room} building={building} />
-              </p>
-            </div>
+          {/* Status panel — pin and status line on a rounded light gray tint,
+              with the duration on the right. */}
+          <div className="flex items-center gap-3 rounded-lg bg-muted/50 py-2 pl-4 pr-3">
+            <Image src={statusPin} alt="" width={22} height={22} className="shrink-0" />
+            <p className="min-w-0 flex-1 text-sm font-medium text-foreground">
+              <StatusLine room={room} building={building} />
+            </p>
             {minutesLeft !== null && (
               <div className="shrink-0 pl-2 text-right">
                 <div className="text-lg font-semibold tabular-nums text-foreground">
@@ -255,16 +243,6 @@ export default function RoomDetail({ room, building, semester, onBack, isMobile 
               </div>
             )}
           </div>
-
-          {/* Availability rating — only while the room reads as free, scoped to
-              the recurring time block it's in */}
-          {showRating && ratingBlock && (
-            <RoomRating
-              roomId={room.id}
-              block={ratingBlock}
-              onRequireSignIn={() => setShowSignIn(true)}
-            />
-          )}
 
           {/* Room info */}
           {room.is_accessible && (
@@ -347,6 +325,21 @@ export default function RoomDetail({ room, building, semester, onBack, isMobile 
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {/* Availability rating — only while the room reads as free, scoped to
+              the recurring time block it's in */}
+          {showRating && ratingBlock && (
+            <div>
+              <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
+                Accuracy Rating
+              </p>
+              <RoomRating
+                roomId={room.id}
+                block={ratingBlock}
+                onRequireSignIn={() => setShowSignIn(true)}
+              />
             </div>
           )}
 

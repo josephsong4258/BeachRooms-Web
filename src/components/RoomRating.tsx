@@ -25,7 +25,6 @@ export default function RoomRating({ roomId, block, onRequireSignIn }: RoomRatin
       subjectId={roomId}
       scope={block}
       conflictTarget="classroom_id,user_id,semester,day_of_week,block_start,block_end"
-      question="Was the room free?"
       onRequireSignIn={onRequireSignIn}
     />
   );

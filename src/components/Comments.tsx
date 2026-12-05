@@ -247,9 +247,7 @@ export default function Comments({ table, column, subjectId, placeholder }: Comm
             );
           })}
         </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">No comments yet. Be the first!</p>
-      )}
+      ) : null}
     </div>
   );
 }

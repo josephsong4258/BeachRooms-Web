@@ -15,7 +15,8 @@ interface RatingProps {
   table: 'room_ratings' | 'place_ratings';
   column: 'classroom_id' | 'place_id';
   subjectId: string;
-  question: string;
+  // Omit to show the thumbs alone (see RatingPills).
+  question?: string;
   // Optional override for the question's text classes (e.g. a smaller size so a
   // long prompt fits on one line).
   questionClassName?: string;
